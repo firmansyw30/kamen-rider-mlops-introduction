@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kamen Rider Image Classifier</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      text-align: center;
+      padding: 40px;
+    }
+    .card {
+      background: #1e1e1e;
+      padding: 30px;
+      border-radius: 10px;
+      width: 400px;
+      margin: auto;
+    }
+    input {
+      margin: 15px 0;
+    }
+    button {
+      background: #e53935;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      cursor: pointer;
+      border-radius: 5px;
+      margin: 5px;
+    }
+    button.secondary {
+      background: #555;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+    img {
+      max-width: 100%;
+      margin-top: 15px;
+      border-radius: 8px;
+    }
+    .result {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>Kamen Rider Classifier</h2>
+
+    <input type="file" id="imageInput" accept="image/*" />
+    <br />
+
+    <button onclick="predict()">Predict</button>
+    <button class="secondary" onclick="resetAll()">Reset</button>
+
+    <div id="preview"></div>
+    <div id="result" class="result"></div>
+  </div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000/predict"; // Change the url later to actual deployed API endpoint with add /predict path
+
+    function predict() {
+      const input = document.getElementById("imageInput");
+      const resultDiv = document.getElementById("result");
+      const previewDiv = document.getElementById("preview");
+
+      if (!input.files.length) {
+        alert("Please upload an image");
+        return;
+      }
+
+      const file = input.files[0];
+      const formData = new FormData();
+      formData.append("file", file);
+
+      previewDiv.innerHTML = `<img src="${URL.createObjectURL(file)}" />`;
+      resultDiv.innerHTML = "⏳ Predicting...";
+
+      fetch(API_URL, {
+        method: "POST",
+        body: formData
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (!data.result) {
+          resultDiv.innerHTML = "❓ Model not confident enough.";
+          return;
+        }
+
+        resultDiv.innerHTML = `
+          <strong>Result:</strong> ${data.result}<br/>
+          <strong>Confidence:</strong> ${(data.confidence * 100).toFixed(2)}%
+        `;
+      })
+      .catch(err => {
+        console.error(err);
+        resultDiv.innerHTML = "❌ Error calling API";
+      });
+    }
+
+    function resetAll() {
+      document.getElementById("imageInput").value = "";
+      document.getElementById("preview").innerHTML = "";
+      document.getElementById("result").innerHTML = "";
+    }
+  </script>
+
+</body>
+</html>
