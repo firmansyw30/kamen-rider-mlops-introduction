@@ -92,12 +92,9 @@ Check logs:  `gcloud run services logs read kamen-rider-api --region asia-southe
 ![Screenshot 3](https://image2url.com/images/1766376551635-c5f3e727-2150-4724-a391-74ea20587542.png)
 
 
-## 🧹 Cleanup Resources
-```bash
-   ## Remove Cloud Storage bucket include the files
+## 🧹 Cleanup Resources (Google Cloud Storage Bucket include the files & Cloud Run Services)
+```markdown
    gsutil rm -r gs://kamen-rider-frontend
-
-   ## Remove Cloud Run Services
    gcloud run services delete kamen-rider-api --region asia-southeast2 --platform managed
 ```
 
